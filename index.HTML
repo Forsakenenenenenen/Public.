@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<title>7-gangeren Snake</title>
+
+<style>
+    body {
+        background: #222;
+        color: #0f0;
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 20px;
+    }
+
+    canvas {
+        background: #000;
+        border: 2px solid #0f0;
+    }
+
+    #gameover {
+        display: none;
+        margin-top: 20px;
+        width: 260px;
+        border: 3px solid #0f0;
+        border-radius: 10px;
+    }
+
+    #score {
+        margin: 10px;
+        font-size: 22px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>7-gangeren Snake</h1>
+
+<canvas id="game" width="400" height="400"></canvas>
+<div id="score">Poeng: 0</div>
+
+<!-- Bildet som vises når du dør -->
+<img id="gameover" src="gameover.png" alt="Game Over">
+
+<script>
+// ==== CANVAS ====
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+// ==== GAME STATE ====
+const grid = 20;
+let snake = [{ x: 200, y: 200 }];
+let dx = grid, dy = 0;
+let score = 0;
+let gameOverState = false;
+
+// ==== GAME OVER IMAGE ====
+const img = document.getElementById("gameover");
+
+// ==== RANDOM POS ====
+function randomPos() {
+    return Math.floor(Math.random() * (canvas.width / grid)) * grid;
+}
+
+// ==== GENERATE FOOD ====
+function generateFood() {
+    let isMultiple7 = Math.random() < 0.5;
+    let value;
+
+    if (isMultiple7) {
+        value = (Math.floor(Math.random() * 20) + 1) * 7;
+    } else {
+        value = Math.floor(Math.random() * 100);
+        while (value % 7 === 0) value++;
+    }
+
+    return {
+        x: randomPos(),
+        y: randomPos(),
+        value
+    };
+}
+
+let food = generateFood();
+
+// ==== INPUT ====
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp" && dy === 0)    { dx = 0; dy = -grid; }
+    if (e.key === "ArrowDown" && dy === 0)  { dx = 0; dy = grid; }
+    if (e.key === "ArrowLeft" && dx === 0)  { dx = -grid; dy = 0; }
+    if (e.key === "ArrowRight" && dx === 0) { dx = grid; dy = 0; }
+});
+
+// ==== GAME OVER FUNCTION ====
+function triggerGameOver() {
+    gameOverState = true;
+
+    // Vis bilde
+    img.style.display = "block";
+
+    // Stopp slangen
+    dx = 0;
+    dy = 0;
+
+    // Restart etter 5 sek
+    setTimeout(() => location.reload(), 3000);
+}
+
+// ==== GAME LOOP ====
+let frame = 0;
+
+f
